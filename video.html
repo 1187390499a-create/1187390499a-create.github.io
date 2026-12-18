@@ -11,7 +11,7 @@
 <h1>视频像素处理</h1>
 <p>在浏览器里处理画面并保留原音轨。适合短视频，导出需要等待视频播放一遍。处理结果未做暗水印检测。</p>
 <section>
-<label>选择视频 <input id="file" type="file" accept="video/*"></label>
+<label>选择视频 <input id="file" type="file" accept="video/*,.mp4,.mov,.m4v,.webm"></label>
 <video id="preview" playsinline preload="metadata" controls hidden></video>
 <p><label>扰动强度 <select id="strength"><option value="4">轻度</option><option value="12">较强</option></select></label></p>
 <button id="run" disabled>处理并导出</button>
@@ -19,5 +19,5 @@
 <a id="download" hidden>下载处理后的影片</a>
 </section>
 </main>
-<script src="/video-processing.js" defer></script>
+<script src="/video-processing.js?v=2" defer></script>
 </html>

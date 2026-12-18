@@ -17,6 +17,7 @@ function clearOutput() {
 }
 
 file.onchange = () => {
+  preview.pause();
   clearOutput();
   if (inputUrl) URL.revokeObjectURL(inputUrl);
   run.disabled = true;
@@ -24,9 +25,10 @@ file.onchange = () => {
   preview.removeAttribute('src');
   if (!file.files[0]) return;
   inputUrl = URL.createObjectURL(file.files[0]);
-  preview.src = inputUrl;
   preview.hidden = false;
   if (supported) status.textContent = '正在读取视频…';
+  preview.src = inputUrl;
+  preview.load();
 };
 
 preview.onloadedmetadata = () => {
@@ -47,10 +49,11 @@ run.onclick = async () => {
   let audio, video, stream, recorder, frame, timer;
   try {
     audio = new AudioEngine();
-    await audio.resume();
     video = document.createElement('video');
     video.playsInline = true;
     video.src = inputUrl;
+    video.style.cssText = 'position:absolute;width:1px;height:1px;opacity:.01;pointer-events:none';
+    preview.after(video);
     const source = audio.createMediaElementSource(video);
     const sound = audio.createMediaStreamDestination();
     source.connect(sound);
@@ -90,8 +93,11 @@ run.onclick = async () => {
       timer = setTimeout(() => reject(new Error('处理超时，请保持页面在前台')), (preview.duration + 25) * 1000);
     });
     recorder.start();
-    const playback = video.play().then(() => { frame = setInterval(draw, 1000 / 24); });
-    const [blob] = await Promise.all([result, playback]);
+    const playback = video.play().then(() => {
+      draw();
+      frame = setInterval(draw, 1000 / 24);
+    });
+    const [blob] = await Promise.all([result, playback, audio.resume()]);
     if (!blob.size) throw new Error('导出文件为空');
     const extension = blob.type.includes('mp4') ? 'mp4' : 'webm';
     outputUrl = URL.createObjectURL(blob);
@@ -100,11 +106,16 @@ run.onclick = async () => {
     download.hidden = false;
     status.textContent = '已导出 ' + extension.toUpperCase() + (scale < 1 ? '，已缩小画面尺寸。' : '。');
   } catch (error) {
-    status.textContent = '处理失败。请保持页面在前台，并试试更短的 MP4。';
+    status.textContent = error.name === 'NotAllowedError'
+      ? '浏览器阻止了播放。请用 Safari 或 Chrome 直接打开此页，再点处理。'
+      : '处理失败：' + error.message;
   } finally {
     clearTimeout(timer);
     clearInterval(frame);
-    if (video) video.pause();
+    if (video) {
+      video.pause();
+      video.remove();
+    }
     if (recorder && recorder.state !== 'inactive') recorder.stop();
     if (stream) stream.getTracks().forEach(track => track.stop());
     if (audio) await audio.close().catch(() => {});
