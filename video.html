@@ -9,11 +9,11 @@
 <main>
 <a href="/#upload">返回图片工具</a>
 <h1>视频处理</h1>
+<label>选择视频 <input id="file" type="file" accept="video/*,.mp4,.mov,.m4v,.webm"></label>
+<p id="metadata-selection"></p>
 <section>
 <h2>保留原画面和音轨</h2>
 <p>清理可识别的 C2PA、XMP 和文件标签。支持不超过 150 MB 的 MP4 或 MOV。此模式不检测 SynthID。</p>
-<label>选择 MP4 或 MOV <input id="metadata-file" type="file" accept="video/*,.mp4,.mov,.m4v"></label>
-<p id="metadata-selection"></p>
 <button id="metadata-run" disabled>清理文件信息</button>
 <p id="metadata-status" role="status"></p>
 <a id="metadata-download" hidden>下载清理后的文件</a>
@@ -21,7 +21,6 @@
 <h2>画面像素扰动</h2>
 <p>在浏览器里处理画面并保留原音轨。支持最长 3 分钟的视频。导出时请保持页面在前台，耗时约等于视频长度。处理结果未做暗水印检测。</p>
 <section>
-<label>选择视频 <input id="file" type="file" accept="video/*,.mp4,.mov,.m4v,.webm"></label>
 <video id="preview" playsinline preload="metadata" controls hidden></video>
 <p><label>扰动强度 <select id="strength"><option value="4">轻度</option><option value="12">较强</option></select></label></p>
 <button id="run" disabled>处理并导出</button>
@@ -29,6 +28,6 @@
 <a id="download" hidden>下载处理后的影片</a>
 </section>
 </main>
-<script src="/video-processing.js?v=3" defer></script>
-<script src="/video-metadata.js?v=2" defer></script>
+<script src="/video-processing.js?v=4" defer></script>
+<script src="/video-metadata.js?v=3" defer></script>
 </html>

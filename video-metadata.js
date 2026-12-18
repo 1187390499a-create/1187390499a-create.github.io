@@ -1,4 +1,4 @@
-const metadataFile = document.querySelector('#metadata-file');
+const metadataFile = document.querySelector('#file');
 const metadataRun = document.querySelector('#metadata-run');
 const metadataSelection = document.querySelector('#metadata-selection');
 const metadataStatus = document.querySelector('#metadata-status');
@@ -74,18 +74,18 @@ function cleanVideoMetadata(buffer) {
   return [...new Set(boxes.map(box => box.name))];
 }
 
-metadataFile.onchange = () => {
+metadataFile.addEventListener('change', () => {
   if (metadataUrl) URL.revokeObjectURL(metadataUrl);
   metadataDownload.hidden = true;
   const selected = metadataFile.files[0];
   metadataSelection.textContent = selected ? selected.name : '';
   metadataStatus.textContent = '';
   metadataRun.disabled = !selected;
-};
+});
 
 metadataRun.onclick = async () => {
   const selected = metadataFile.files[0];
-  if (!selected) return;
+  if (!selected || metadataFile.disabled) return;
   if (metadataUrl) URL.revokeObjectURL(metadataUrl);
   metadataDownload.hidden = true;
   metadataRun.disabled = metadataFile.disabled = true;

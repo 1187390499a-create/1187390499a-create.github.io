@@ -41,6 +41,7 @@ preview.onerror = () => {
 };
 
 run.onclick = async () => {
+  if (file.disabled) return;
   clearOutput();
   run.disabled = file.disabled = strength.disabled = true;
   preview.pause();
