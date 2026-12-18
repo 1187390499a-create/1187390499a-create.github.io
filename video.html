@@ -12,7 +12,9 @@
 <section>
 <h2>保留原画面和音轨</h2>
 <p>清理可识别的 C2PA、XMP 和文件标签。支持不超过 150 MB 的 MP4 或 MOV。此模式不检测 SynthID。</p>
-<label>选择并清理视频 <input id="metadata-file" type="file" accept="video/mp4,video/quicktime,.mp4,.mov"></label>
+<label>选择 MP4 或 MOV <input id="metadata-file" type="file" accept="video/*,.mp4,.mov,.m4v"></label>
+<p id="metadata-selection"></p>
+<button id="metadata-run" disabled>清理文件信息</button>
 <p id="metadata-status" role="status"></p>
 <a id="metadata-download" hidden>下载清理后的文件</a>
 </section>
@@ -28,5 +30,5 @@
 </section>
 </main>
 <script src="/video-processing.js?v=3" defer></script>
-<script src="/video-metadata.js" defer></script>
+<script src="/video-metadata.js?v=2" defer></script>
 </html>

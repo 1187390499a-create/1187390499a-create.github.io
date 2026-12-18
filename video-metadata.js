@@ -1,4 +1,6 @@
 const metadataFile = document.querySelector('#metadata-file');
+const metadataRun = document.querySelector('#metadata-run');
+const metadataSelection = document.querySelector('#metadata-selection');
 const metadataStatus = document.querySelector('#metadata-status');
 const metadataDownload = document.querySelector('#metadata-download');
 let metadataUrl;
@@ -72,16 +74,30 @@ function cleanVideoMetadata(buffer) {
   return [...new Set(boxes.map(box => box.name))];
 }
 
-metadataFile.onchange = async () => {
+metadataFile.onchange = () => {
   if (metadataUrl) URL.revokeObjectURL(metadataUrl);
   metadataDownload.hidden = true;
   const selected = metadataFile.files[0];
+  metadataSelection.textContent = selected ? selected.name : '';
+  metadataStatus.textContent = '';
+  metadataRun.disabled = !selected;
+};
+
+metadataRun.onclick = async () => {
+  const selected = metadataFile.files[0];
   if (!selected) return;
-  metadataFile.disabled = true;
+  if (metadataUrl) URL.revokeObjectURL(metadataUrl);
+  metadataDownload.hidden = true;
+  metadataRun.disabled = metadataFile.disabled = true;
   metadataStatus.textContent = '正在检查文件…';
   try {
     if (selected.size > 150 * 1024 * 1024) throw new Error('请选择不超过 150 MB 的视频');
-    const buffer = await selected.arrayBuffer();
+    const buffer = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error('无法读取所选视频，请先下载到本机再选取'));
+      reader.readAsArrayBuffer(selected);
+    });
     const removed = cleanVideoMetadata(buffer);
     const extension = /\.mov$/i.test(selected.name) ? 'mov' : 'mp4';
     metadataUrl = URL.createObjectURL(new Blob([buffer], {
@@ -96,7 +112,6 @@ metadataFile.onchange = async () => {
   } catch (error) {
     metadataStatus.textContent = '处理失败：' + error.message;
   } finally {
-    metadataFile.disabled = false;
-    metadataFile.value = '';
+    metadataRun.disabled = metadataFile.disabled = false;
   }
 };
