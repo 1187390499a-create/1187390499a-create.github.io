@@ -2,6 +2,8 @@ const file = document.querySelector('#file');
 const preview = document.querySelector('#preview');
 const run = document.querySelector('#run');
 const strength = document.querySelector('#strength');
+const resample = document.querySelector('#resample');
+const audioFilter = document.querySelector('#audio-filter');
 const status = document.querySelector('#status');
 const download = document.querySelector('#download');
 let inputUrl, outputUrl;
@@ -43,7 +45,7 @@ preview.onerror = () => {
 run.onclick = async () => {
   if (file.disabled) return;
   clearOutput();
-  run.disabled = file.disabled = strength.disabled = true;
+  run.disabled = file.disabled = strength.disabled = resample.disabled = audioFilter.disabled = true;
   preview.pause();
   preview.controls = false;
   status.textContent = '正在准备视频…';
@@ -57,7 +59,16 @@ run.onclick = async () => {
     preview.after(video);
     const source = audio.createMediaElementSource(video);
     const sound = audio.createMediaStreamDestination();
-    source.connect(sound);
+    if (audioFilter.checked) {
+      const filter = audio.createBiquadFilter();
+      filter.type = 'highshelf';
+      filter.frequency.value = 3600;
+      filter.gain.value = -3;
+      source.connect(filter);
+      filter.connect(sound);
+    } else {
+      source.connect(sound);
+    }
     const canvas = document.createElement('canvas');
     const scale = Math.min(1, 1280 / Math.max(preview.videoWidth, preview.videoHeight));
     canvas.width = Math.max(2, Math.floor(preview.videoWidth * scale / 2) * 2);
@@ -65,17 +76,31 @@ run.onclick = async () => {
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     const amplitude = Number(strength.value);
 
+    const smallerCanvas = resample.checked ? document.createElement('canvas') : null;
+    if (smallerCanvas) {
+      smallerCanvas.width = Math.max(1, Math.round(canvas.width * 0.85));
+      smallerCanvas.height = Math.max(1, Math.round(canvas.height * 0.85));
+    }
+    const smallerContext = smallerCanvas?.getContext('2d');
+
     function draw() {
       if (video.readyState >= 2) {
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-        const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        for (let i = 0; i < pixels.data.length; i += 4) {
-          const offset = Math.floor(Math.random() * (2 * amplitude + 1)) - amplitude;
-          pixels.data[i] += offset;
-          pixels.data[i + 1] += offset;
-          pixels.data[i + 2] += offset;
+        if (smallerContext) {
+          smallerContext.drawImage(video, 0, 0, smallerCanvas.width, smallerCanvas.height);
+          ctx.drawImage(smallerCanvas, 0, 0, canvas.width, canvas.height);
+        } else {
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
         }
-        ctx.putImageData(pixels, 0, 0);
+        if (amplitude) {
+          const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          for (let i = 0; i < pixels.data.length; i += 4) {
+            const offset = Math.floor(Math.random() * (2 * amplitude + 1)) - amplitude;
+            pixels.data[i] += offset;
+            pixels.data[i + 1] += offset;
+            pixels.data[i + 2] += offset;
+          }
+          ctx.putImageData(pixels, 0, 0);
+        }
         status.textContent = '正在处理… ' + Math.min(99, Math.floor(video.currentTime / preview.duration * 100)) + '%';
       }
     }
@@ -105,7 +130,14 @@ run.onclick = async () => {
     download.href = outputUrl;
     download.download = 'blankai-video.' + extension;
     download.hidden = false;
-    status.textContent = '已导出 ' + extension.toUpperCase() + (scale < 1 ? '，已缩小画面尺寸。' : '。');
+    const changes = [
+      scale < 1 && '缩小分辨率',
+      amplitude > 0 && '像素扰动',
+      resample.checked && '画面重新采样',
+      audioFilter.checked && '音色调整',
+      '画面和音轨重编码',
+    ].filter(Boolean);
+    status.textContent = '已导出 ' + extension.toUpperCase() + '。处理项：' + changes.join('、') + '。暗水印未检测。';
   } catch (error) {
     status.textContent = error.name === 'NotAllowedError'
       ? '浏览器阻止了播放。请用 Safari 或 Chrome 直接打开此页，再点处理。'
@@ -121,6 +153,6 @@ run.onclick = async () => {
     if (stream) stream.getTracks().forEach(track => track.stop());
     if (audio) await audio.close().catch(() => {});
     preview.controls = true;
-    run.disabled = file.disabled = strength.disabled = false;
+    run.disabled = file.disabled = strength.disabled = resample.disabled = audioFilter.disabled = false;
   }
 };

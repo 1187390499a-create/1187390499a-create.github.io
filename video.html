@@ -18,16 +18,18 @@
 <p id="metadata-status" role="status"></p>
 <a id="metadata-download" hidden>下载清理后的文件</a>
 </section>
-<h2>画面像素扰动</h2>
+<h2>画面与音轨实验处理</h2>
 <p>在浏览器里处理画面并保留原音轨。支持最长 3 分钟的视频。导出时请保持页面在前台，耗时约等于视频长度。处理结果未做暗水印检测。</p>
 <section>
 <video id="preview" playsinline preload="metadata" controls hidden></video>
-<p><label>扰动强度 <select id="strength"><option value="4">轻度</option><option value="12">较强</option></select></label></p>
+<p><label>扰动强度 <select id="strength"><option value="0">不加像素扰动</option><option value="4" selected>轻度</option><option value="12">较强</option></select></label></p>
+<p><label><input id="resample" type="checkbox"> 画面重新采样</label>（通过较小尺寸再恢复到导出尺寸，可能变柔和）</p>
+<p><label><input id="audio-filter" type="checkbox"> 轻微调整音色</label>（降低部分高频，保留对白和音乐）</p>
 <button id="run" disabled>处理并导出</button>
 <p id="status" role="status"></p>
 <a id="download" hidden>下载处理后的影片</a>
 </section>
 </main>
-<script src="/video-processing.js?v=4" defer></script>
+<script src="/video-processing.js?v=5" defer></script>
 <script src="/video-metadata.js?v=3" defer></script>
 </html>
