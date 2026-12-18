@@ -33,8 +33,8 @@ file.onchange = () => {
 
 preview.onloadedmetadata = () => {
   if (!supported) return;
-  run.disabled = !preview.videoWidth || !Number.isFinite(preview.duration) || preview.duration > 60;
-  status.textContent = run.disabled ? '请选择不超过 60 秒的可播放视频。' : '';
+  run.disabled = !preview.videoWidth || !Number.isFinite(preview.duration) || preview.duration > 180;
+  status.textContent = run.disabled ? '请选择不超过 3 分钟的可播放视频。' : '';
 };
 preview.onerror = () => {
   if (file.files[0]) status.textContent = '无法读取此视频，请试试 H.264 编码的 MP4。';
